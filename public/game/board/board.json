@@ -1,0 +1,7 @@
+{
+  "size": 2048,
+  "square": 224,
+  "frame": 128,
+  "badgeCentre": 67.0,
+  "note": "square (file f, rank r) spans x=frame+f*square, y=frame+(7-r)*square in the 2048 texture; a1 is dark"
+}

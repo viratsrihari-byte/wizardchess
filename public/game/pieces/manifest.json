@@ -1,0 +1,277 @@
+{
+  "source": {
+    "width": 576,
+    "height": 544
+  },
+  "scales": {
+    "hi": 0.7,
+    "lo": 0.4
+  },
+  "pieces": {
+    "b-bishop": {
+      "trim": {
+        "x": 164,
+        "y": 50,
+        "w": 249,
+        "h": 477
+      },
+      "anchor": {
+        "x": 123,
+        "y": 454
+      },
+      "pedestalWidth": 239,
+      "figureHeight": 477,
+      "fx": {
+        "focus": {
+          "x": 126,
+          "y": 190
+        },
+        "color": "#ff7a3a",
+        "glow": "#ffc07a"
+      }
+    },
+    "b-king": {
+      "trim": {
+        "x": 122,
+        "y": 48,
+        "w": 331,
+        "h": 480
+      },
+      "anchor": {
+        "x": 171.5,
+        "y": 457
+      },
+      "pedestalWidth": 254,
+      "figureHeight": 480,
+      "fx": {
+        "focus": {
+          "x": 168,
+          "y": 24
+        },
+        "color": "#ffcf5a",
+        "glow": "#c35cff"
+      }
+    },
+    "b-knight": {
+      "trim": {
+        "x": 115,
+        "y": 73,
+        "w": 346,
+        "h": 454
+      },
+      "anchor": {
+        "x": 186,
+        "y": 431
+      },
+      "pedestalWidth": 248,
+      "figureHeight": 454,
+      "fx": {
+        "focus": {
+          "x": 245,
+          "y": 97
+        },
+        "color": "#ff8a5a",
+        "glow": "#ffd0b0"
+      }
+    },
+    "b-pawn": {
+      "trim": {
+        "x": 180,
+        "y": 143,
+        "w": 216,
+        "h": 385
+      },
+      "anchor": {
+        "x": 106,
+        "y": 362
+      },
+      "pedestalWidth": 199,
+      "figureHeight": 385,
+      "fx": {
+        "focus": {
+          "x": 15,
+          "y": 7
+        },
+        "color": "#ff9a4a",
+        "glow": "#ffd0a0"
+      }
+    },
+    "b-queen": {
+      "trim": {
+        "x": 145,
+        "y": 53,
+        "w": 285,
+        "h": 475
+      },
+      "anchor": {
+        "x": 149,
+        "y": 452
+      },
+      "pedestalWidth": 245,
+      "figureHeight": 475,
+      "fx": {
+        "crystal": {
+          "x": 232,
+          "y": 45
+        },
+        "color": "#b23cff",
+        "glow": "#e2a8ff"
+      }
+    },
+    "b-rook": {
+      "trim": {
+        "x": 151,
+        "y": 119,
+        "w": 274,
+        "h": 409
+      },
+      "anchor": {
+        "x": 137,
+        "y": 386
+      },
+      "pedestalWidth": 266,
+      "figureHeight": 409,
+      "fx": {
+        "focus": {
+          "x": 137,
+          "y": 181
+        },
+        "color": "#cf45d0",
+        "glow": "#f0b0ff"
+      }
+    },
+    "w-bishop": {
+      "trim": {
+        "x": 176,
+        "y": 63,
+        "w": 223,
+        "h": 465
+      },
+      "anchor": {
+        "x": 111.5,
+        "y": 442
+      },
+      "pedestalWidth": 215,
+      "figureHeight": 465,
+      "fx": {
+        "focus": {
+          "x": 109,
+          "y": 177
+        },
+        "color": "#ffd27a",
+        "glow": "#fff1c0"
+      }
+    },
+    "w-king": {
+      "trim": {
+        "x": 136,
+        "y": 65,
+        "w": 303,
+        "h": 463
+      },
+      "anchor": {
+        "x": 157.5,
+        "y": 440
+      },
+      "pedestalWidth": 239,
+      "figureHeight": 463,
+      "fx": {
+        "focus": {
+          "x": 146,
+          "y": 13
+        },
+        "color": "#ffcf5a",
+        "glow": "#6fa4ff"
+      }
+    },
+    "w-knight": {
+      "trim": {
+        "x": 125,
+        "y": 75,
+        "w": 325,
+        "h": 453
+      },
+      "anchor": {
+        "x": 173,
+        "y": 430
+      },
+      "pedestalWidth": 265,
+      "figureHeight": 453,
+      "fx": {
+        "focus": {
+          "x": 235,
+          "y": 95
+        },
+        "color": "#bcd4ff",
+        "glow": "#ffffff"
+      }
+    },
+    "w-pawn": {
+      "trim": {
+        "x": 169,
+        "y": 144,
+        "w": 238,
+        "h": 383
+      },
+      "anchor": {
+        "x": 115.5,
+        "y": 360
+      },
+      "pedestalWidth": 219,
+      "figureHeight": 383,
+      "fx": {
+        "focus": {
+          "x": 27,
+          "y": 6
+        },
+        "color": "#ffe08a",
+        "glow": "#fff6d0"
+      }
+    },
+    "w-queen": {
+      "trim": {
+        "x": 139,
+        "y": 71,
+        "w": 297,
+        "h": 456
+      },
+      "anchor": {
+        "x": 144.5,
+        "y": 433
+      },
+      "pedestalWidth": 241,
+      "figureHeight": 456,
+      "fx": {
+        "crystal": {
+          "x": 54,
+          "y": 35
+        },
+        "color": "#2f7dff",
+        "glow": "#9cc4ff"
+      }
+    },
+    "w-rook": {
+      "trim": {
+        "x": 148,
+        "y": 125,
+        "w": 279,
+        "h": 403
+      },
+      "anchor": {
+        "x": 140,
+        "y": 380
+      },
+      "pedestalWidth": 271,
+      "figureHeight": 403,
+      "fx": {
+        "focus": {
+          "x": 137,
+          "y": 165
+        },
+        "color": "#3f7bff",
+        "glow": "#bcd4ff"
+      }
+    }
+  },
+  "referencePedestalWidth": 245
+}

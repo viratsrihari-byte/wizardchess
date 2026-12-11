@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wizard Chess: asset check</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #1a1418; color: #f3e6c8; font: 14px Georgia, serif; }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      p { margin: 0 0 12px; color: #bfae8c; }
+      .size { margin: 18px 0 6px; font-weight: bold; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .cell { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+      .cell.light { background: #e9d8b8; } .cell.dark { background: #6c3a24; }
+      .cell img { position: absolute; }
+      .cross-h, .cross-v { position: absolute; background: #ff2bd6; }
+      .tag { position: absolute; left: 2px; top: 1px; font-size: 10px; color: #ff2bd6; }
+    </style>
+  </head>
+  <body>
+    <h1>Sprite anchor check</h1>
+    <p>Each square is drawn at three sizes. The magenta cross marks the square centre; each pedestal should sit centred on it. Pieces use one shared scale, so relative heights are as painted.</p>
+    <div id="out"></div>
+    <script type="module" src="/src/assetsPage.ts"></script>
+  </body>
+</html>
