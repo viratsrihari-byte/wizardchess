@@ -27,6 +27,12 @@ export interface CameraOptions {
   distance: number;
   /** Pedestal width as a fraction of the local square width. */
   pieceScale: number;
+  /**
+   * How far toward the viewer (in squares) a piece's pedestal stands from its square's centre.
+   * Standing near the front edge gives the figure the whole square's depth to rise into, so it
+   * stays inside its own square.
+   */
+  footForward: number;
   /** Tallest sprite anchor height divided by the reference pedestal width (from the manifest). */
   maxAnchorHeightRatio: number;
   /** Outer margin in screen px. */
@@ -38,7 +44,8 @@ export const DEFAULT_CAMERA: CameraOptions = {
   narrowTiltDeg: 16,
   narrowWidth: 600,
   distance: 2.6,
-  pieceScale: 0.64,
+  pieceScale: 0.45,
+  footForward: 0.37,
   maxAnchorHeightRatio: 1.9,
   margin: 6,
 };
@@ -123,7 +130,7 @@ export function computeLayout(width: number, height: number, baseCamera: CameraO
   // Headroom: the tallest piece standing on the far rank.
   const farV = (FRAME + SQUARE / 2) / TEXTURE - 0.5;
   const halfSq = SQUARE / TEXTURE / 2;
-  const farCentre = project(0, farV, camera);
+  const farCentre = project(0, farV + camera.footForward * SQUARE / TEXTURE, camera);
   const farSqW = project(halfSq, farV, camera).x - project(-halfSq, farV, camera).x;
   const pieceTop = farCentre.y - camera.maxAnchorHeightRatio * camera.pieceScale * farSqW;
 

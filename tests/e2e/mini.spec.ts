@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Chess } from 'chess.js';
-import { fen, history, hook, openGame, playSan, menuClick } from './helpers';
+import { fen, history, hook, openGame, playSan, menuClick, waitSettled } from './helpers';
 
 const NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' } as const;
 
@@ -81,4 +81,32 @@ test('controls live in a gear menu that opens and closes', async ({ page }) => {
   await menuClick(page, '.btn-flip');
   await expect(menu).toBeHidden();
   expect(await hook(page, (h) => h.orientation())).toBe('b');
+});
+
+test('moves can be played on the 2D board and show on the 3D board', async ({ page }) => {
+  await openGame(page);
+  const mini = (sq: string) => page.locator(`.mini-grid .mini-sq[data-square="${sq}"]`);
+  await mini('e2').click();
+  await expect(mini('e2')).toHaveClass(/mini-selected/);
+  await expect(mini('e4')).toHaveClass(/mini-target/);
+  await expect(page.locator('.hl-selected')).toHaveAttribute('data-square', 'e2'); // the 3D board shows it too
+  await mini('e4').click();
+  await waitSettled(page);
+  expect(await history(page)).toEqual(['e4']);
+  await expect(page.locator('.bv-piece[data-square="e4"]')).toHaveAttribute('data-piece', 'w-pawn');
+  await expect(page.locator('.bv-piece[data-square="e2"]')).toHaveCount(0);
+  // Black answers on the 2D board; a tap on an empty square or the other side's piece only deselects.
+  await mini('e1').click();
+  await expect(page.locator('.mini-selected')).toHaveCount(0);
+  await mini('g8').click();
+  await mini('f6').click();
+  await waitSettled(page);
+  expect(await history(page)).toEqual(['e4', 'Nf6']);
+  await expect(page.locator('.bv-piece[data-square="f6"]')).toHaveAttribute('data-piece', 'b-knight');
+  // While reviewing an earlier move, a tap returns to the live game and plays nothing.
+  await page.locator('.mini-prev').click();
+  await mini('d2').click();
+  await expect(page.locator('.mini')).not.toHaveClass(/reviewing/);
+  await expect(page.locator('.mini-selected')).toHaveCount(0);
+  expect(await history(page)).toEqual(['e4', 'Nf6']);
 });

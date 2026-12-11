@@ -222,6 +222,11 @@ body {
 .mini-sq.mini-last.light { background: #f3d77a; }
 .mini-sq.mini-last.dark { background: #c39a3c; }
 .mini-sq.mini-check { background: radial-gradient(circle, #ff4b3a 0 35%, rgba(255, 75, 58, 0.4) 60%, transparent 75%), #8b5a36; }
+.mini-grid .mini-sq { cursor: pointer; }
+.mini.reviewing .mini-grid .mini-sq { cursor: default; }
+.mini-sq.mini-selected { box-shadow: inset 0 0 0 3px #3fa8ff; }
+.mini-sq.mini-target::before { content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(40, 140, 255, 0.55); pointer-events: none; }
+.mini-sq.mini-capture::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid rgba(255, 70, 50, 0.8); pointer-events: none; }
 .mini-rank, .mini-file { position: absolute; font-size: 21cqmin; font-weight: 700; line-height: 1; opacity: 0.75; }
 .mini-rank { left: 3%; top: 4%; }
 .mini-file { right: 4%; bottom: 3%; }

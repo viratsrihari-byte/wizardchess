@@ -25,11 +25,12 @@ function cameraFromUrl(): Partial<CameraOptions> {
     return q.has(k) && Number.isFinite(v) && v >= lo && v <= hi ? v : undefined;
   };
   const out: Partial<CameraOptions> = {};
-  const tilt = num('tilt', 0, 60), ntilt = num('ntilt', 0, 60), scale = num('scale', 0.4, 1), dist = num('dist', 1.2, 10);
+  const tilt = num('tilt', 0, 60), ntilt = num('ntilt', 0, 60), scale = num('scale', 0.3, 1), foot = num('foot', 0, 0.45), dist = num('dist', 1.2, 10);
   if (tilt !== undefined) out.tiltDeg = tilt;
   if (ntilt !== undefined) out.narrowTiltDeg = ntilt;
   if (scale !== undefined) out.pieceScale = scale;
   if (dist !== undefined) out.distance = dist;
+  if (foot !== undefined) out.footForward = foot;
   return out;
 }
 

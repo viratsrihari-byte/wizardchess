@@ -29,14 +29,14 @@ Set `PW_CHANNEL=chrome` to run the UI tests with an installed Google Chrome inst
 | --- | --- |
 | `src/engine/match.ts` | Source of truth. Wraps chess.js; owns results, draw offers, position counts. Never uses chess.js `isDraw()`/`isGameOver()` (they end the game on threefold/50-move, which FIDE makes claimable). |
 | `src/engine/deadPosition.ts` | Proof-based dead-position test (kings and locked pawns only). Anything it cannot prove is "not proven", never a draw. |
-| `src/board/projection.ts` | Camera, homography, and the only pointer hit-test (screen point to square). Tilt 20° on wide screens, 16° under 600 px, pedestal 0.64 of a square: no square is more than half hidden by the pieces in front of it in a middlegame position. Try other angles with `?tilt=24&ntilt=20&scale=0.66` in the address bar. |
+| `src/board/projection.ts` | Camera, homography, and the only pointer hit-test (screen point to square). Tilt 20° on wide screens, 16° under 600 px, pedestal 0.45 of a square, standing 0.37 of a square in front of the centre: every figure stays inside its own square (at most about 1% of a figure crosses a line), so a tap anywhere on a piece selects it. Try other values with `?tilt=24&ntilt=20&scale=0.5&foot=0.4` in the address bar. |
 | `src/board/boardView.ts` | Layers: board texture, highlights/shadows/labels (same perspective transform), sprites in screen space. Plain slide animation; `sync()` redraws from the engine. |
 | `src/app.ts` | Input flow: select, validate, animate, sync. Taps during a move skip it. |
 | `src/anim/timeline.ts` | Frame-driven timeline: play, skip (every track jumps to its end), cancel (no further updates). |
 | `src/anim/director.ts` | Runs one move animation at a time, tagged with gameId and ply; the board is always redrawn from the engine afterwards. |
 | `src/anim/plans.ts` | Move plans. Movement per piece (pawn hops, knight gathers, rears and springs in a high arc pitching along its flight with faint afterimages, lands front-first with a bounce and turns to face its travel, bishop hovers, rook slides heavily with dust, queen sweeps with a crystal trail, king lifts and sets down). One capture finisher per piece (see below), castling, promotion flash with sprite swap, check ring, checkmate glow and frame wash. Reduced motion: no travel, a still emblem per finisher for 400 ms. |
 | `src/anim/fxLayer.ts` | Effects canvas above the pieces (pointer-events: none); cleared after every move. Particles, sprite fragments (polygon clips of the real sprite), pixel sampling, and shapes drawn on the board plane (ring, square, crown, frame wash). |
-| `src/audio/sfx.ts` | Synthesized sound effects (Web Audio, no files), including horse sounds: a whinny with a trill and snort, hoof clops on take-off and landing. Starts on the first press; Sound toggle stored in localStorage. |
+| `src/audio/sfx.ts` | Synthesized sound effects (Web Audio, no files), including horse sounds (a whinny with a trill and snort, hoof clops on take-off and landing), an elephant trumpet for rook moves, a temple bell for bishop moves and a harp sweep for queen moves. Starts on the first press; Sound toggle stored in localStorage. |
 | `src/ui/panel.ts` | Turn status, 2D board, gear Menu (game controls and settings), promotion chooser, result and confirm dialogs. |
 | `art/sprites-src/` | The 12 original sprites (unchanged). |
 | `tools/export-sprites.mjs` | Trims sprites, writes `public/game/pieces/*@hi.webp`, `*@lo.webp` and `manifest.json` (anchor per piece). |
@@ -58,7 +58,7 @@ Visual only: the engine has already accepted the move, and the board is redrawn 
 
 Selection: the selected figure answers with its own short gesture (pawn salute, knight rearing, bishop glow, rook squash, queen sway, king drawing himself up), then hovers with a soft glow while a ring pulses on its square; its hover height carries smoothly into the move. No other figure moves while idle. Normal moves have wind-up and follow-through per piece (pawns keep the simple hop). Reduced motion turns this off.
 
-2D board (`src/ui/miniBoard.ts`): a flat diagram beside the 3D board shows the position with the last move marked, check, and captured pieces with the material balance. The arrows step back through the game's moves to see what changed; this never changes the game, and any new move returns it to the live position. It turns with Flip.
+2D board (`src/ui/miniBoard.ts`): a flat diagram beside the 3D board shows the position with the last move marked, check, and captured pieces with the material balance. The arrows step back through the game's moves to see what changed; this never changes the game, and any new move returns it to the live position. It turns with Flip. Moves can also be played on it: tap a piece, then a marked square; the 3D board selects and animates the same move. While reviewing an earlier move, a tap returns to the live game.
 
 Menu: the gear button in the top bar opens a popover with the game controls (New game, Flip board, Offer draw, Claim draw, Resign) and the settings. It closes on a choice, a press outside it, or Escape; a green dot on the gear means a draw can be claimed.
 

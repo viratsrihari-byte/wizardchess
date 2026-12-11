@@ -123,15 +123,18 @@ test('Flip during a move keeps the final board correct', async ({ page }) => {
   expect(await history(page)).toEqual(['Nf3', 'e5']);
 });
 
-test('every white piece square is selectable by tapping its centre; a tap on the king crown never selects the king', async ({ page }) => {
+test('every white piece square is selectable by tapping its centre, and a tap anywhere on a figure selects that piece', async ({ page }) => {
   for (const sq of ['a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'g1', 'h1', 'a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2']) {
     await tapSquare(page, sq);
     await expect(page.locator('.hl-selected')).toHaveAttribute('data-square', sq);
     await tapSquare(page, sq); // deselect
   }
-  const crown = await page.locator('.bv-piece[data-square="e1"]').boundingBox();
-  const x = crown!.x + crown!.width / 2, y = crown!.y + crown!.height * 0.06;
-  if (await isTouch(page)) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
-  const selected = await page.locator('.hl-selected').getAttribute('data-square').catch(() => null);
-  expect(selected).not.toBe('e1');
+  // Each figure stands inside its own square, so its head (the king's crown) belongs to that square too.
+  for (const sq of ['e1', 'd1', 'a1', 'g1', 'e2']) {
+    const box = await page.locator(`.bv-piece[data-square="${sq}"]`).boundingBox();
+    const x = box!.x + box!.width / 2, y = box!.y + box!.height * 0.15;
+    if (await isTouch(page)) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+    await expect(page.locator('.hl-selected')).toHaveAttribute('data-square', sq);
+    await tapSquare(page, sq); // deselect
+  }
 });

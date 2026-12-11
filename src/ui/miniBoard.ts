@@ -40,6 +40,10 @@ export class MiniBoard {
   private viewPly: number | null = null;
   private orientation: Color = 'w';
   private shownKey = '';
+  /** Selection and move targets mirrored from the 3D board. */
+  private marks: { selected: string | null; quiet: string[]; capture: string[] } = { selected: null, quiet: [], capture: [] };
+  /** Called when a square of the live diagram is tapped (moves can be played on the 2D board). */
+  onSquare: (sq: string) => void = () => {};
 
   constructor() {
     this.root.className = 'mini';
@@ -55,7 +59,14 @@ export class MiniBoard {
     head.append(title, this.liveBtn);
 
     this.grid.className = 'mini-grid';
-    this.grid.setAttribute('role', 'img');
+    this.grid.setAttribute('role', 'group');
+    this.grid.addEventListener('click', (e) => {
+      const cell = (e.target as HTMLElement).closest<HTMLElement>('.mini-sq');
+      if (!cell?.dataset.square) return;
+      // While reviewing an earlier move, a tap returns to the live game instead of playing.
+      if (this.viewPly !== null) { this.show(null); return; }
+      this.onSquare(cell.dataset.square);
+    });
     this.capturedW.className = 'mini-captured';
     this.capturedB.className = 'mini-captured';
 
@@ -94,6 +105,15 @@ export class MiniBoard {
 
   setOrientation(o: Color): void { this.orientation = o; this.render(); }
 
+  /** Shows the selected piece and its legal targets (same as the 3D board). */
+  setMarks(selected: string | null, quiet: string[], capture: string[]): void {
+    const key = (m: typeof this.marks) => `${m.selected}|${m.quiet.join()}|${m.capture.join()}`;
+    const next = { selected, quiet, capture };
+    if (key(next) === key(this.marks)) return;
+    this.marks = next;
+    this.render();
+  }
+
   /** Shows the position after `ply` moves, or the live game for null. */
   show(ply: number | null): void {
     this.viewPly = ply === null || ply >= this.moves.length ? null : ply;
@@ -117,9 +137,14 @@ export class MiniBoard {
         const cls = ['mini-sq', (r + f) % 2 ? 'dark' : 'light'];
         if (last && (sq === last.from || sq === last.to)) cls.push('mini-last');
         if (sq === checkSq) cls.push('mini-check');
+        if (this.viewPly === null) {
+          if (sq === this.marks.selected) cls.push('mini-selected');
+          if (this.marks.quiet.includes(sq)) cls.push('mini-target');
+          if (this.marks.capture.includes(sq)) cls.push('mini-capture');
+        }
         const coord = (j === 0 ? `<span class="mini-rank">${8 - r}</span>` : '') + (i === 7 ? `<span class="mini-file">${FILES[f]}</span>` : '');
         const piece = p ? `<span class="mini-piece ${p.color === 'w' ? 'white' : 'black'}" data-piece="${p.color}-${NAME[p.type]}">${GLYPH[p.type]}${TEXT}</span>` : '';
-        cells.push(`<div class="${cls.join(' ')}" data-square="${sq}">${coord}${piece}</div>`);
+        cells.push(`<div class="${cls.join(' ')}" data-square="${sq}" role="button" aria-label="${sq}${p ? ` ${p.color === 'w' ? 'white' : 'black'} ${NAME[p.type]}` : ''}">${coord}${piece}</div>`);
       }
     }
     this.grid.innerHTML = cells.join('');

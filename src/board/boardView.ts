@@ -69,6 +69,10 @@ export class BoardView {
 
   get manifestData(): SpriteManifest { return this.manifest; }
   get pieceScale(): number { return this.camera.pieceScale; }
+  /** Texture px from a square's centre to where pieces stand (texture +y is toward the viewer). */
+  get footOffset(): number { return this.camera.footForward * SQUARE; }
+  /** The texture point a piece standing on `tex` actually touches the board. */
+  footTex(tex: Pt): Pt { return { x: tex.x, y: tex.y + this.footOffset }; }
 
   /** Recomputes the camera fit for the host's current size. */
   relayout(): void {
@@ -157,7 +161,7 @@ export class BoardView {
   /** Screen placement of a sprite whose pedestal anchor stands on a texture point. */
   placementAtTexture(key: string, tex: Pt, pose: Pose = {}): Placement {
     const info = this.manifest.pieces[key];
-    const centre = applyH(this.layout.H, tex.x, tex.y);
+    const centre = applyH(this.layout.H, tex.x, tex.y + this.footOffset);
     const l = applyH(this.layout.H, tex.x - SQUARE / 2, tex.y), r = applyH(this.layout.H, tex.x + SQUARE / 2, tex.y);
     const squareWidth = Math.hypot(r.x - l.x, r.y - l.y);
     const s = ((this.camera.pieceScale * squareWidth) / this.manifest.referencePedestalWidth) * (pose.scale ?? 1);
@@ -196,7 +200,7 @@ export class BoardView {
     e.el.style.zIndex = String(pose.z ?? p.z + (pose.zBias ?? 0));
     e.el.style.opacity = pose.opacity === undefined ? '' : String(pose.opacity);
     e.el.style.filter = pose.filter ?? '';
-    e.shadow.style.transform = `translate(${tex.x - SQUARE / 2}px, ${tex.y - SQUARE / 2}px)${pose.shadowScale !== undefined ? ` scale(${pose.shadowScale})` : ''}`;
+    e.shadow.style.transform = `translate(${tex.x - SQUARE / 2}px, ${tex.y + this.footOffset - SQUARE / 2}px)${` scale(${((pose.shadowScale ?? 1) * this.camera.pieceScale / 0.64).toFixed(3)})`}`;
     e.shadow.style.opacity = pose.opacity === undefined ? String(Math.max(0, 1 - (pose.lift ?? 0) / (p.squareWidth * 0.8))) : String(pose.opacity);
     return p;
   }

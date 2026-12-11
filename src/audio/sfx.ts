@@ -140,6 +140,49 @@ export class Sfx {
     this.noise(at + dur * 0.92, 0.18, { type: 'bandpass', freq: 700, q: 1.2, gain: gain * 0.9 });
   }
 
+  /**
+   * An elephant's trumpet: a harsh brassy call that swoops up and falls away, roughened by a fast
+   * flutter, through a nasal formant, with breath noise and a heavy footfall under it.
+   */
+  private trumpet(at: number, dur: number, gain: number): void {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(330, at);
+    o.frequency.exponentialRampToValueAtTime(560, at + dur * 0.22);
+    o.frequency.exponentialRampToValueAtTime(520, at + dur * 0.6);
+    o.frequency.exponentialRampToValueAtTime(300, at + dur);
+    const o2 = ctx.createOscillator(); // a slightly detuned second voice for the brassy beat
+    o2.type = 'square';
+    o2.frequency.setValueAtTime(333, at);
+    o2.frequency.exponentialRampToValueAtTime(566, at + dur * 0.22);
+    o2.frequency.exponentialRampToValueAtTime(512, at + dur * 0.6);
+    o2.frequency.exponentialRampToValueAtTime(296, at + dur);
+    const flutter = ctx.createOscillator();
+    flutter.frequency.value = 32;
+    const fl = ctx.createGain(); fl.gain.value = 0.35;
+    const amp = ctx.createGain(); amp.gain.value = 0.65;
+    flutter.connect(fl).connect(amp.gain);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.exponentialRampToValueAtTime(gain, at + 0.06);
+    env.gain.setValueAtTime(gain, at + dur * 0.55);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 1200; f1.Q.value = 1.6;
+    const g2 = ctx.createGain(); g2.gain.value = 0.35;
+    o.connect(amp); o2.connect(g2).connect(amp);
+    amp.connect(f1).connect(env).connect(this.master!);
+    for (const n of [o, o2, flutter]) { n.start(at); n.stop(at + dur + 0.05); }
+    this.noise(at, dur * 0.8, { type: 'bandpass', freq: 1600, to: 900, q: 1.2, gain: gain * 0.4 });
+  }
+
+  /** A deep temple bell: inharmonic partials that ring out slowly after one strike. */
+  private bell(at: number, base: number, gain: number): void {
+    [[0.5, 1, 2.6], [1, 0.8, 2.0], [1.19, 0.45, 1.6], [1.5, 0.35, 1.3], [2, 0.3, 1.0], [2.74, 0.18, 0.7], [3.76, 0.12, 0.5]]
+      .forEach(([r, g, d]) => this.tone(at, base * r, d, { gain: gain * g, attack: 0.004 }));
+    this.noise(at, 0.05, { type: 'bandpass', freq: base * 4, q: 3, gain: gain * 0.6 });
+  }
+
   private synth(cue: Cue, t: number): void {
     switch (cue) {
       case 'select': this.tone(t, 880, 0.05, { to: 1320, gain: 0.08 }); break;
@@ -154,9 +197,15 @@ export class Sfx {
         this.tone(t, 50, 0.7, { gain: 0.5, to: 30 });
         [0, 0.07, 0.15, 0.22, 0.31].forEach((d, i) => this.noise(t + d, 0.18, { type: 'bandpass', freq: 900 + 500 * (i % 3), q: 1.5, gain: 0.3 - i * 0.04 }));
         this.noise(t, 0.9, { freq: 1200, to: 200, gain: 0.3 }); break;
-      case 'move-b': this.tone(t, 660, 0.35, { gain: 0.12, attack: 0.03 }); this.tone(t + 0.02, 990, 0.3, { gain: 0.06, attack: 0.03 }); break;
-      case 'move-r': this.noise(t, 0.3, { freq: 500, to: 200, gain: 0.3 }); this.tone(t, 90, 0.25, { gain: 0.25 }); break;
-      case 'move-q': this.tone(t, 1320, 0.4, { type: 'triangle', to: 1760, gain: 0.07, attack: 0.04 }); this.tone(t + 0.05, 1980, 0.3, { gain: 0.04, attack: 0.04 }); break;
+      // Bishop: a deep temple bell.
+      case 'move-b': this.bell(t, 220, 0.14); break;
+      // Rook: an elephant's trumpet over a heavy footfall.
+      case 'move-r': this.tone(t, 60, 0.35, { gain: 0.35, to: 40 }); this.noise(t, 0.3, { freq: 400, to: 150, gain: 0.25 }); this.trumpet(t + 0.04, 0.85, 0.2); break;
+      // Queen: a rising harp sweep that ends in a sparkling chord.
+      case 'move-q':
+        [784, 880, 1047, 1175, 1319, 1568, 1760, 2093].forEach((f, i) => this.tone(t + i * 0.035, f, 0.45, { type: 'triangle', gain: 0.09, attack: 0.003 }));
+        [2093, 2637, 3136].forEach((f) => this.tone(t + 0.3, f, 0.7, { gain: 0.035, attack: 0.01 }));
+        this.noise(t + 0.25, 0.5, { type: 'highpass', freq: 7000, gain: 0.06 }); break;
       case 'move-k': this.tone(t, 70, 0.3, { gain: 0.35 }); this.noise(t, 0.12, { freq: 400, gain: 0.25 }); break;
       case 'capture-p': this.tone(t, 2400, 0.12, { type: 'triangle', gain: 0.12 }); this.noise(t + 0.03, 0.35, { freq: 2500, to: 600, gain: 0.3 }); break;
       case 'capture-n': this.tone(t, 60, 0.35, { gain: 0.45, to: 40 }); this.noise(t, 0.45, { freq: 3000, to: 400, gain: 0.35 }); break;

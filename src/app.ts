@@ -59,6 +59,7 @@ export class App {
     wide.addEventListener('change', () => { setFit(); this.view.relayout(); this.syncAll(); });
     window.addEventListener('pointerdown', () => this.sfx.unlock(), { capture: true });
     boardHost.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+    this.panel.mini.onSquare = (sq) => this.onMiniSquare(sq as Square);
     boardHost.addEventListener('pointermove', (e) => this.onPointerMove(e));
     boardHost.addEventListener('pointerup', (e) => this.onPointerUp(e));
     boardHost.addEventListener('pointercancel', () => this.cancelDrag());
@@ -103,6 +104,7 @@ export class App {
       captureTargets: this.targets.filter((m) => m.captured).map((m) => m.to),
       claimTargets: this.claimTargets(),
     });
+    this.syncMiniMarks();
     this.panel.update({
       turn: this.match.turn(), inCheck: this.match.inCheck(), result: this.match.result,
       moves: this.match.moves, offerBy: this.match.drawOffer?.by ?? null, claimable: this.match.claimableNow(), startFen: this.match.startFen,
@@ -122,6 +124,7 @@ export class App {
 
   private syncHighlightsOnly(): void {
     const last = this.match.moves.at(-1);
+    this.syncMiniMarks();
     this.view.setHighlights({
       lastMove: last ? { from: last.from, to: last.to } : null,
       check: this.match.inCheck() ? this.match.kingSquare(this.match.turn()) : null,
@@ -132,12 +135,27 @@ export class App {
     });
   }
 
+  private syncMiniMarks(): void {
+    this.panel.mini.setMarks(this.selected, this.targets.filter((m) => !m.captured).map((m) => m.to), this.targets.filter((m) => m.captured).map((m) => m.to));
+  }
+
   /** Targets whose move would let the mover claim a draw: they get a small scales badge. */
   private claimTargets(): Square[] {
     return [...new Set(this.targets.filter((m) => this.match.claimForMove({ from: m.from, to: m.to, promotion: m.promotion as 'q' | undefined })).map((m) => m.to))];
   }
 
   private isTarget(sq: Square): boolean { return this.targets.some((m) => m.to === sq); }
+
+  /** A tap on the 2D board: select, move or deselect exactly as a tap on the 3D board does. */
+  private onMiniSquare(sq: Square): void {
+    if (this.panel.dialogOpen || this.choosing) return;
+    if (this.director.animating) { this.director.skip(); return; }
+    if (this.match.result) return;
+    if (this.selected && this.isTarget(sq)) { void this.tryMove(this.selected, sq, false); return; }
+    const piece = this.match.board().flat().find((p) => p?.square === sq);
+    if (piece && piece.color === this.match.turn()) { this.select(this.selected === sq ? null : sq); return; }
+    this.clearSelection();
+  }
 
   private onPointerDown(e: PointerEvent): void {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -282,6 +300,7 @@ export class App {
       setTimeScale: (k: number) => { this.director.timeScale = k; },
       orientation: () => this.view.orientation,
       squareToClient: (sq: Square) => this.view.squareToClient(sq),
+      squareAt: (x: number, y: number) => this.view.squareAt(x, y),
       loadFen: (fen: string) => this.newGame(fen),
       claims: () => this.match.claims,
       lastPlan: () => this.director.lastPlan,
